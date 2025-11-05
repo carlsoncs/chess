@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Chess Board</title>
+    <style>
+        body {
+            margin: 20px;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+        }
+        .main-container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        .game-container {
+            display: flex;
+            flex-direction: column;
+        }
+        #turn-display {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        #chessboard {
+            border: 3px solid #333;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        #controls {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            font-size: 16px;
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 250px;
+        }
+        .captured-pieces {
+            background-color: white;
+            border: 2px solid #333;
+            border-radius: 5px;
+            padding: 15px;
+        }
+        .captured-pieces h3 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+        }
+        .captured-section {
+            margin-bottom: 15px;
+        }
+        .captured-section h4 {
+            margin: 0 0 5px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        .pieces-display {
+            font-size: 30px;
+            line-height: 1.2;
+            min-height: 40px;
+        }
+        .move-history {
+            background-color: white;
+            border: 2px solid #333;
+            border-radius: 5px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            height: 400px; /* Fixed height */
+        }
+        .move-history h3 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+            flex-shrink: 0; /* Don't shrink the header */
+        }
+        #move-list {
+            flex: 1; /* Take up remaining space */
+            overflow-y: auto; /* Scroll when needed */
+            margin-bottom: 10px;
+            padding-right: 5px; /* Space for scrollbar */
+        }
+        .move-entry {
+            padding: 5px;
+            margin: 2px 0;
+            border-radius: 3px;
+            cursor: pointer;
+            font-family: monospace;
+        }
+        .move-entry:hover {
+            background-color: #f0f0f0;
+        }
+        .move-entry.current {
+            background-color: #90EE90;
+            font-weight: bold;
+        }
+        .navigation-buttons {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0; /* Keep buttons at bottom, don't shrink */
+        }
+        .navigation-buttons button {
+            flex: 1;
+            padding: 8px;
+            font-size: 14px;
+        }
+        .chess-clocks {
+            background-color: white;
+            border: 2px solid #333;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        .chess-clocks h3 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+        }
+        .clock {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .clock.white-clock {
+            background-color: #f0f0f0;
+            border: 2px solid #999;
+        }
+        .clock.black-clock {
+            background-color: #333;
+            color: white;
+            border: 2px solid #666;
+        }
+        .clock.active {
+            border-color: #4CAF50;
+            border-width: 3px;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+        .clock.low-time {
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .time-controls {
+            margin-top: 10px;
+        }
+        .time-controls label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .time-controls select {
+            width: 100%;
+            padding: 5px;
+            font-size: 14px;
+        }
+
+        #analyze-btn {
+            background-color: #2196F3;
+        }
+        #analyze-btn:hover:not(:disabled) {
+            background-color: #0b7dda;
+        }
+        .analysis-panel {
+            background-color: white;
+            border: 2px solid #333;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .analysis-panel h3 {
+            margin: 0 0 10px 0;
+        }
+        .analysis-entry {
+            padding: 8px;
+            margin: 4px 0;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        .analysis-entry.best {
+            background-color: #90EE90;
+        }
+        .analysis-entry.good {
+            background-color: #C8E6C9;
+        }
+        .analysis-entry.inaccuracy {
+            background-color: #FFF9C4;
+        }
+        .analysis-entry.mistake {
+            background-color: #FFCC80;
+        }
+        .analysis-entry.blunder {
+            background-color: #FFCDD2;
+        }
+        .analysis-progress {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #4CAF50;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <h1>Interactive Chess Board</h1>
+    <div class="main-container">
+        <div class="game-container">
+            <div id="turn-display"></div>
+            <canvas id="chessboard"></canvas>
+            <div id="controls">
+            <button onclick="resetGame()">New Game</button>
+            <button id="analyze-btn" onclick="analyzeGame()" disabled>Analyze Game</button>
+        </div>
+        </div>
+        
+        <div class="side-panel">
+            <div class="chess-clocks">
+                <h3>Chess Clocks</h3>
+                <div class="clock black-clock" id="black-clock">
+                    <span>Black</span>
+                    <span id="black-time">10:00</span>
+                </div>
+                <div class="clock white-clock" id="white-clock">
+                    <span>White</span>
+                    <span id="white-time">10:00</span>
+                </div>
+                <div class="time-controls">
+                    <label for="time-control">Time Control:</label>
+                    <select id="time-control" onchange="changeTimeControl()">
+                        <option value="60">1 minute (Bullet)</option>
+                        <option value="180">3 minutes (Blitz)</option>
+                        <option value="300">5 minutes (Blitz)</option>
+                        <option value="600" selected>10 minutes (Rapid)</option>
+                        <option value="900">15 minutes (Rapid)</option>
+                        <option value="1800">30 minutes (Classical)</option>
+                        <option value="0">No timer</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="captured-pieces">
+                <h3>Captured Pieces</h3>
+                <div class="captured-section">
+                    <h4>White Captured:</h4>
+                    <div id="white-captured" class="pieces-display"></div>
+                </div>
+                <div class="captured-section">
+                    <h4>Black Captured:</h4>
+                    <div id="black-captured" class="pieces-display"></div>
+                </div>
+            </div>
+            
+            <div class="move-history">
+                <h3>Move History</h3>
+                <div id="move-list"></div>
+                <div class="navigation-buttons">
+                    <button id="first-btn" onclick="goToFirstMove()" title="First Move">⏮</button>
+                    <button id="prev-btn" onclick="previousMove()" title="Previous Move">◀</button>
+                    <button id="next-btn" onclick="nextMove()" title="Next Move">▶</button>
+                    <button id="last-btn" onclick="goToLastMove()" title="Current Position">⏭</button>
+                </div>
+            </div>
+            <div id="analysis-panel" class="analysis-panel" style="display:none;">
+                <h3>Analysis</h3>
+                <div id="analysis-progress" class="analysis-progress" style="display:none;">
+                    <div class="progress-bar"><div id="analysis-progress-fill" class="progress-fill" style="width:0%"></div></div>
+                    <div id="analysis-status"></div>
+                </div>
+                <div id="analysis-results"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="chess-rules.js"></script>
+    <script src="chess-analysis.js"></script>
+    <script src="chess.js"></script>
+</body>
+</html>

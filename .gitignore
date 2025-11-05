@@ -1,0 +1,17 @@
+# Node / editor
+node_modules/
+.vscode/
+.DS_Store
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / Editor temp
+Thumbs.db
+ehthumbs.db
+*.log
+
+# OneDrive temp files
+~$*
